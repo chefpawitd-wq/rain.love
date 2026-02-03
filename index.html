@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>TikTok Countdown</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #050510;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+// ================= Matrix Rain =================
+const letters = "01LOVEPYTHON";
+const fontSize = 18;
+let columns;
+let drops;
+
+function initMatrix() {
+  columns = Math.floor(canvas.width / fontSize);
+  drops = Array(columns).fill(1);
+}
+initMatrix();
+
+function drawMatrix() {
+  ctx.fillStyle = "rgba(5,5,20,0.25)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ff5c8a";
+  ctx.font = fontSize + "px monospace";
+
+  for (let i = 0; i < drops.length; i++) {
+    const text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  }
+}
+
+// ================= Particles =================
+let particles = [];
+
+function createNumber(num) {
+  particles = [];
+  const temp = document.createElement("canvas");
+  const tctx = temp.getContext("2d");
+
+  temp.width = canvas.width;
+  temp.height = canvas.height;
+
+  tctx.fillStyle = "white";
+  tctx.font = "bold 260px Arial";
+  tctx.textAlign = "center";
+  tctx.textBaseline = "middle";
+  tctx.fillText(num, canvas.width / 2, canvas.height / 2);
+
+  const data = tctx.getImageData(0, 0, canvas.width, canvas.height).data;
+
+  for (let y = 0; y < canvas.height; y += 6) {
+    for (let x = 0; x < canvas.width; x += 6) {
+      const index = (y * canvas.width + x) * 4;
+      if (data[index] > 150) {
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: (Math.random() - 0.5) * 1.5
+        });
+      }
+    }
+  }
+}
+
+function drawParticles() {
+  ctx.fillStyle = "#fff6cc";
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// ================= Countdown =================
+let numbers = [3, 2, 1];
+let index = 0;
+let lastChange = Date.now();
+let showMessage = false; // NEW
+
+createNumber(numbers[index]);
+
+function drawMessage() { // NEW
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 64px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(
+    "Don’t forget to smile 😊",
+    canvas.width / 2,
+    canvas.height / 2
+  );
+}
+
+function animate() {
+  drawMatrix();
+
+  if (!showMessage) {
+    drawParticles();
+
+    if (Date.now() - lastChange > 1200) {
+      index++;
+      if (index < numbers.length) {
+        createNumber(numbers[index]);
+        lastChange = Date.now();
+      } else {
+        showMessage = true; // NEW
+      }
+    }
+  } else {
+    drawMessage(); // NEW
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
+
